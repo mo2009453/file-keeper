@@ -1,8 +1,13 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+val keyFile = layout.buildDirectory.file("fk.p12").get().asFile
+keyFile.parentFile.mkdirs()
+keyFile.writeBytes(Base64.getDecoder().decode(rootProject.file("key.txt").readText().trim()))
 android {
     namespace = "com.shamroukh.filekeeper"
     compileSdk = 35
@@ -10,8 +15,17 @@ android {
         applicationId = "com.shamroukh.filekeeper"
         minSdk = 30
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+    }
+    signingConfigs {
+        getByName("debug") {
+            storeFile = keyFile
+            storeType = "PKCS12"
+            storePassword = "filekeeper"
+            keyAlias = "app"
+            keyPassword = "filekeeper"
+        }
     }
     buildFeatures { compose = true }
     compileOptions {
